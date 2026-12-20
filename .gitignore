@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+.npmrc
+.lundproxy/
+*.tgz
+*.pem
+*.key
+coverage/
+preview/
+.DS_Store

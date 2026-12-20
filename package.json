@@ -1,0 +1,30 @@
+{
+  "name": "@lundproxy/mcp",
+  "version": "0.1.0",
+  "description": "A local MCP server for proxy diagnostics, regional gateways and bandwidth planning, powered by LundProxy CLI.",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "main": "./src/server.js",
+  "bin": { "lundproxy-mcp": "bin/lundproxy-mcp.js" },
+  "files": ["bin", "src"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node bin/lundproxy-mcp.js",
+    "test": "node --test && node scripts/build-demo.js --check",
+    "build:demo": "node scripts/build-demo.js",
+    "preview": "node scripts/preview.js"
+  },
+  "dependencies": {
+    "@lundproxy/cli": "0.1.0",
+    "@modelcontextprotocol/server": "2.6.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "marked": "18.4.2"
+  },
+  "homepage": "https://lundproxy.github.io/mcp/",
+  "repository": { "type": "git", "url": "git+https://github.com/lundproxy/mcp.git" },
+  "bugs": { "url": "https://github.com/lundproxy/mcp/issues" },
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
+  "keywords": ["mcp", "mcp-server", "model-context-protocol", "residential-proxies", "proxy-diagnostics", "lundproxy"]
+}

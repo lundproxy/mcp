@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try six LundProxy MCP tools in your browser. Inspect tool calls for proxy diagnostics, gateway selection, connection timing and cost comparisons.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="canonical" href="https://lundproxy.github.io/mcp/">
+  <link rel="stylesheet" href="./styles.css">
+  <title>LundProxy MCP · Tool explorer</title>
+  <script defer src="./examples.js"></script>
+  <script defer src="./explorer.js"></script>
+</head>
+<body>
+  <main class="frame">
+    <nav aria-label="Project">
+      <a href="https://github.com/lundproxy/mcp#readme" id="guide-tab"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 4Q6 2 1.5 3v11q4-1 7.5 1 3.5-2 7.5-1V3Q12 2 9 4v11"/></svg>README</a>
+      <a href="#explorer" id="tools-tab" aria-current="page"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m6 4-5 5 5 5m6-10 5 5-5 5M10.5 2l-3 14"/></svg>Tool explorer</a>
+      <a class="cli" href="https://github.com/lundproxy/cli"><span>LundProxy </span>CLI<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M5 4h9v9"/></svg></a>
+    </nav>
+    <section class="demo" id="explorer" aria-labelledby="heading">
+      <h1 id="heading">Try LundProxy MCP</h1>
+      <p class="intro">Pick a tool to see the prompt, the MCP call and its result. These examples run in your browser without credentials or live proxy traffic.</p>
+      <div id="tool-list" role="group" aria-label="Choose a tool"></div>
+      <div class="shell">
+        <div class="bar"><i></i><i></i><i></i><span>lundproxy <span class="slash">/</span> <b id="name"></b></span><strong id="badge"></strong></div>
+        <div class="conversation">
+          <div class="prompt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v11H9l-5 3v-3H3z" /><path d="M6.5 7H14M6.5 10H11"/></svg><span id="question"></span></div>
+          <div class="call"><span>tools/call</span><code id="call"></code></div>
+          <div id="answer" aria-live="polite"></div>
+          <pre id="raw" tabindex="0" aria-label="Tool call parameters and structured response" hidden></pre>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label id="scenario"><span>Scenario</span><select id="example"></select></label>
+        <div class="actions">
+          <label><input id="json" type="checkbox"> JSON</label>
+          <button type="button" id="copy-call">Copy call</button>
+          <button type="button" id="copy-prompt">Copy prompt</button>
+        </div>
+      </div>
+      <p class="hint" id="hint"></p>
+      <div id="fallback" hidden><label>Copy the selected text below<textarea id="selected" readonly rows="4"></textarea></label></div>
+      <p id="copy-status" role="status" class="sr-only"></p>
+      <div class="footnote"><a href="https://github.com/lundproxy/mcp#get-started">Connect your assistant <span aria-hidden="true">→</span></a><span>Powered by <a href="https://www.npmjs.com/package/@lundproxy/cli">@lundproxy/cli</a></span></div>
+    </section>
+  </main>
+  <noscript>Enable JavaScript to explore the examples.</noscript>
+</body>
+</html>
