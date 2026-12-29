@@ -10,7 +10,7 @@
 
 Ask your AI assistant to **diagnose a proxy connection**, find a regional gateway or compare bandwidth plans. LundProxy MCP brings six read-only tools from [LundProxy CLI](https://github.com/lundproxy/cli) to clients that support the Model Context Protocol over stdio.
 
-[**Try the tool explorer**](https://lundproxy.github.io/mcp/) · [Get started](#get-started) · [Tools](#tools) · [Live checks](#live-checks) · [Examples](#examples) · [Shared core](#shared-core) · [FAQ](#frequently-asked-questions)
+[**Try the tool explorer**](https://lundproxy.github.io/mcp/) · [Get started](#get-started) · [Docker MCP catalog](#install-with-docker-mcp-toolkit) · [Tools](#tools) · [Live checks](#live-checks) · [Examples](#examples) · [Shared core](#shared-core) · [FAQ](#frequently-asked-questions)
 
 ## Get started
 
@@ -72,6 +72,37 @@ The version check prints `0.1.0`. Merge this entry into your MCP client and rest
 Ask **“Which regional gateways can I use for Premium Residential?”** The client talks over standard input and output. No listening port, proxy credentials or traffic are needed for `gateways` or `cost`.
 
 For live tools, remove `--offline` and replace `"--network=none"` with `"-e", "LUNDPROXY_PROXY_URL"` before the image name. Supply the value in your client's environment, not in the arguments. The container does not inherit your local CLI settings. [Image terms](https://github.com/lundproxy/mcp/blob/main/IMAGE-LICENSE.txt)
+
+### Install with Docker MCP Toolkit
+
+The [LundProxy catalog](https://hub.docker.com/r/lundproxyadmin/lundproxy-catalog) is maintained by LundProxy, separate from Docker's curated catalog. Use a running Docker engine and [MCP Toolkit](https://docs.docker.com/ai/mcp-catalog-and-toolkit/) with profile support. The [clean installation test](https://github.com/lundproxy/mcp/actions/runs/52557215900) used plugin v0.44.3.
+
+Import the catalog, check its single server, then create a new profile once:
+
+```sh
+docker mcp catalog pull lundproxyadmin/lundproxy-catalog:latest
+docker mcp catalog server ls lundproxyadmin/lundproxy-catalog:latest
+docker pull lundproxyadmin/lundproxy-mcp:0.1.0
+docker mcp profile create --name LundProxy --id lundproxy --server catalog://lundproxyadmin/lundproxy-catalog:latest/io-github-lundproxy-mcp
+docker mcp profile show lundproxy
+```
+
+Look for `io-github-lundproxy-mcp`. To pin the catalog, replace `:latest` with `:0.1.0` in all three catalog references. The `lundproxy-catalog` artifact is metadata, while `lundproxy-mcp` is the runnable image.
+
+Use this entry **instead of** the direct Docker configuration above. Your client will run `docker mcp gateway run --profile lundproxy` over stdio:
+
+```json
+{
+  "mcpServers": {
+    "lundproxy": {
+      "command": "docker",
+      "args": ["mcp", "gateway", "run", "--profile", "lundproxy"]
+    }
+  }
+}
+```
+
+Restart the client and ask **“Compare 5,000 GB at $0.50/GB with 100 Mbps.”** The gateway exposes the six LundProxy tools alongside Docker's own tools. Both `cost` and `gateways` work without credentials. For live checks, configure `LUNDPROXY_PROXY_URL` as a secret for the imported server in MCP Toolkit.
 
 ## Tools
 
