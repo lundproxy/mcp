@@ -1,0 +1,48 @@
+name: Verify public Docker MCP catalog
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/catalog.yml
+      - scripts/smoke-catalog.js
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Docker MCP Toolkit on a clean runner
+        run: |
+          curl -fsSL --retry 3 https://github.com/docker/mcp-gateway/releases/download/v0.44.3/docker-mcp-linux-amd64.tar.gz -o "$RUNNER_TEMP/toolkit.tgz"
+          echo "e4df4c2dcc013011519da70a546589d8db0c1461a0050070239339675cfca98c  $RUNNER_TEMP/toolkit.tgz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/plugin" ~/.docker/cli-plugins
+          tar -xzf "$RUNNER_TEMP/toolkit.tgz" -C "$RUNNER_TEMP/plugin" docker-mcp
+          install -m 755 "$RUNNER_TEMP/plugin/docker-mcp" ~/.docker/cli-plugins/docker-mcp
+          docker mcp version
+      - name: Import public tags and check the server and image
+        run: |
+          version=$(jq -r '.version' server.json)
+          image=$(jq -r '.packages[0].identifier' server.json)
+          for tag in latest "$version"; do
+            ref="lundproxyadmin/lundproxy-catalog:$tag"
+            docker mcp catalog pull "$ref"
+            docker mcp catalog server ls "$ref"
+            docker mcp catalog server inspect "$ref" io-github-lundproxy-mcp --format json |
+              jq -e --arg image "$image" '.snapshot.server.image == $image'
+          done
+          docker pull "$image"
+      - name: Create a profile from the imported catalog
+        run: |
+          docker mcp profile create --name LundProxy --id lundproxy --server catalog://lundproxyadmin/lundproxy-catalog:latest/io-github-lundproxy-mcp
+          docker mcp profile show lundproxy
+      - name: Discover all six tools and call the two offline tools through the gateway
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          timeout 150s node scripts/smoke-catalog.js
