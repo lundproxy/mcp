@@ -1,0 +1,9 @@
+LundProxy MCP container image terms
+
+LundProxy retains the copyright in its proprietary code in this image,
+including @lundproxy/mcp and @lundproxy/cli. Docker may distribute the
+LundProxy MCP image. Users may download and run the image.
+
+This permission is limited to the image. It does not grant an open-source
+license to either package. All other rights in LundProxy code are reserved.
+Third-party software remains subject to its own licenses.

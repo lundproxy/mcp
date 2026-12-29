@@ -1,0 +1,53 @@
+name: Verify Docker Hub and publish MCP Registry
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        description: Publish the verified image metadata to the official MCP Registry
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pull public release and test MCP over stdio
+        run: |
+          npm ci --ignore-scripts
+          image=$(node -p "require('./server.json').packages[0].identifier")
+          docker pull "$image"
+          test "$(docker inspect --format '{{index .Config.Labels "io.modelcontextprotocol.server.name"}}' "$image")" = "$(node -p "require('./server.json').name")"
+          test "$(docker inspect --format '{{.Config.User}}' "$image")" = node
+          node scripts/smoke-container.js "$image"
+
+  publish:
+    needs: install
+    if: inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'lundproxy/mcp'
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the publisher and publish the checked-in manifest
+        run: |
+          curl -fsSL --retry 3 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.53/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
+          echo "b9517fc6841361743e14153002a62c0ffc1ec69e51579427cfcd7715bfa7edfa  publisher.tar.gz" | sha256sum --check
+          tar -xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish --skip-existing server.json

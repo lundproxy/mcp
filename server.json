@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.lundproxy/mcp",
+  "title": "LundProxy MCP",
+  "description": "Diagnose proxy connections, check exit IPs, find gateways and compare bandwidth plans.",
+  "repository": {
+    "url": "https://github.com/lundproxy/mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://lundproxy.github.io/mcp/",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "docker.io/lundproxyadmin/lundproxy-mcp:0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "LUNDPROXY_PROXY_URL",
+          "description": "Optional HTTP(S) proxy URL for live checks. Gateway and cost tools need no account.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "LUNDPROXY_BENCHMARK_URL",
+          "description": "Optional HTTPS file you control for download benchmarks, no larger than 10 MiB.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

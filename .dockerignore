@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!IMAGE-LICENSE.txt
+!bin/
+!bin/lundproxy-mcp.js
+!src/
+!src/*.js
