@@ -47,6 +47,32 @@ Prefer to run from source? Clone [lundproxy/mcp](https://github.com/lundproxy/mc
 
 </details>
 
+### Run with Docker
+
+Use the [Docker Hub image](https://hub.docker.com/r/lundproxyadmin/lundproxy-mcp) on Linux AMD64 or ARM64 instead of installing Node.js. The [official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.lundproxy%2Fmcp/versions/latest) is `io.github.lundproxy/mcp`.
+
+```sh
+docker pull lundproxyadmin/lundproxy-mcp:0.1.0
+docker run --rm lundproxyadmin/lundproxy-mcp:0.1.0 --version
+```
+
+The version check prints `0.1.0`. Merge this entry into your MCP client and restart it:
+
+```json
+{
+  "mcpServers": {
+    "lundproxy": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "--network=none", "lundproxyadmin/lundproxy-mcp:0.1.0", "--offline"]
+    }
+  }
+}
+```
+
+Ask **“Which regional gateways can I use for Premium Residential?”** The client talks over standard input and output. No listening port, proxy credentials or traffic are needed for `gateways` or `cost`.
+
+For live tools, remove `--offline` and replace `"--network=none"` with `"-e", "LUNDPROXY_PROXY_URL"` before the image name. Supply the value in your client's environment, not in the arguments. The container does not inherit your local CLI settings. [Image terms](https://github.com/lundproxy/mcp/blob/main/IMAGE-LICENSE.txt)
+
 ## Tools
 
 | Tool | Example request | Traffic |

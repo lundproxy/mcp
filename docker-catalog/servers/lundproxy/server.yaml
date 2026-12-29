@@ -1,0 +1,30 @@
+# Proposed Docker MCP Catalog entry, not an accepted Docker listing.
+# Self-provided image: see IMAGE-LICENSE.txt at the source commit.
+name: lundproxy
+image: lundproxyadmin/lundproxy-mcp:0.1.0
+type: server
+meta:
+  category: devops
+  tags:
+    - lundproxy
+    - devops
+    - proxy
+    - networking
+about:
+  title: LundProxy
+  description: Diagnose proxy connections, check exit IPs, find regional gateways and compare bandwidth plans.
+  icon: https://avatars.githubusercontent.com/u/325542950?s=200&v=4
+source:
+  project: https://github.com/lundproxy/mcp
+  commit: a6b25a78c680a8e50873f753f1cb0ddb144fd9c2
+config:
+  description: Gateway and cost lookups work offline. Provide a proxy URL for live checks, which use proxy traffic. Only download benchmarks need the optional HTTPS file URL.
+  secrets:
+    - name: lundproxy.proxy_url
+      env: LUNDPROXY_PROXY_URL
+      example: <LUNDPROXY_PROXY_URL>
+      required: false
+    - name: lundproxy.benchmark_url
+      env: LUNDPROXY_BENCHMARK_URL
+      example: <LUNDPROXY_BENCHMARK_URL>
+      required: false
